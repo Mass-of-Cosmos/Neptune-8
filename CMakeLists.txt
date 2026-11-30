@@ -9,9 +9,17 @@ add_executable(Neptune_8
         "src/Core/chip8.h"
         src/main.cpp
         src/Core/chip8.cpp
-        src/Frontend/SDLWindow.cpp
-        src/Frontend/SDLWindow.h
+        "src/Frontend/Sound and display.cpp"
+        "src/Frontend/Sound and display.h"
  "src/Random.h")
+
+ # Copy the sound folder next to the compiled executable after every build
+add_custom_command(TARGET Neptune_8 POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_SOURCE_DIR}/sound"
+        "$<TARGET_FILE_DIR:Neptune_8>/sound"
+    COMMENT "Copying sound folder next to executable..."
+)
 
 include(FetchContent)
 

@@ -2,7 +2,7 @@
 #include <string>
 #include "core/emulator.h"
 #include "core/chip8.h"
-#include "frontend/SDLWindow.h"
+#include "frontend/Sound and display.h"
 #include <thread>
 #include <chrono>
 #include <limits>
@@ -65,6 +65,8 @@ int main( int argc, char* argv[] )
 
     // create SDL3 Window
     SDLWindow window{};
+    // create BeepSound class
+    BeepSound beepSound{};
 
     
 
@@ -75,8 +77,8 @@ int main( int argc, char* argv[] )
     bool shouldDrawFlag{};
     SDL_Event sdlEvent;
     bool mainLoopFlag{true};
+  
     // main emulation loop
-    
     while (mainLoopFlag)
     {
       
@@ -102,6 +104,12 @@ int main( int argc, char* argv[] )
             {
                 window.updateAndRenderTexture(emulator.getDisplay());
             }
+
+            // handle sound, should we play sound?
+            if (emulator.getSoundTimer() > 0)
+                beepSound.play();
+            else
+                beepSound.pause();
         
         // delay between each instrcution
         std::this_thread::sleep_for(cycleDelay);
