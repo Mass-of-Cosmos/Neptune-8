@@ -2,7 +2,7 @@
 #include <string>
 #include "core/emulator.h"
 #include "core/chip8.h"
-#include "frontend/Sound and display.h"
+#include "frontend/frontend.h"
 #include <thread>
 #include <chrono>
 #include <limits>
@@ -16,8 +16,8 @@ namespace DefaultValues
 std::size_t getInputState()
 {
     static const bool* pressedButton = SDL_GetKeyboardState(nullptr);
-    
-    if  (pressedButton[SDL_SCANCODE_1]) return 0x1u;
+
+    if (pressedButton[SDL_SCANCODE_1]) return 0x1u;
     else if (pressedButton[SDL_SCANCODE_2]) return 0x2u;
     else if (pressedButton[SDL_SCANCODE_3]) return 0x3u;
     else if (pressedButton[SDL_SCANCODE_4]) return 0xCu;
@@ -34,16 +34,16 @@ std::size_t getInputState()
     else if (pressedButton[SDL_SCANCODE_C]) return 0xBu;
     else if (pressedButton[SDL_SCANCODE_V]) return 0xFu;
     else return DefaultValues::inputCode;
-    
+
 }
 
-int main( int argc, char* argv[] )
+int main(int argc, char* argv[])
 {
     // create the emulator
     Emulator emulator{};
-    
+
     std::string romPath{};
-    
+
     // get rom path
     while (true)
     {
@@ -65,23 +65,23 @@ int main( int argc, char* argv[] )
 
     // create SDL3 Window
     SDLWindow window{};
-    // create BeepSound class
-    BeepSound beepSound{};
 
-    
+    // our timer class for managing the speed of execution, use via namespace Timing
+    Timer timerInstructions{};
+    bool shouldRunCh8{ true };
+    Timer timerDecrementCh8Timers{};
+    bool shouldDecrementCh8Timer{false};
 
-    // we aim for abot 700 instructions per second to control the speed of our emulator
-    // 1 / 700 is 0.001428 seconds.
-    // 1,428 microseconds is ~0.001428 seconds (~700 Hz)
-    constexpr std::chrono::microseconds cycleDelay{ 1428 };
     bool shouldDrawFlag{};
     SDL_Event sdlEvent;
-    bool mainLoopFlag{true};
-  
+    bool mainLoopFlag{ true };
+
     // main emulation loop
+    timerInstructions.start();
+    timerDecrementCh8Timers.start();
     while (mainLoopFlag)
     {
-      
+        
         //Handle events on queue
         while (SDL_PollEvent(&sdlEvent) != 0)
         {
@@ -90,30 +90,56 @@ int main( int argc, char* argv[] )
             {
                 mainLoopFlag = false;
             }
-                
+
         }
 
+        // fetch, decode, execure and display
+        if (shouldRunCh8) {
             // fetch and decode
             emulator.readOpcode();
 
             //execute
             emulator.execute(getInputState());
-        
+
             shouldDrawFlag = emulator.getShouldDraw();
             if (shouldDrawFlag)
             {
                 window.updateAndRenderTexture(emulator.getDisplay());
             }
+        }
 
-            // handle sound, should we play sound?
-            if (emulator.getSoundTimer() > 0)
-                beepSound.play();
-            else
-                beepSound.pause();
-        
-        // delay between each instrcution
-        std::this_thread::sleep_for(cycleDelay);
-    }
-            
+        // decrement ch8 timers
+        if (shouldDecrementCh8Timer)
+        {
+            emulator.decrementTimers();
+        }
+
+
+
+        // code for timing our instruction and chip 8 timers's speed via our custom Timer objects
+        // changes associated boolean flags depending on time
+        timerInstructions.recordEndPoint();
+        if (timerInstructions.getPassedTime() < Timing::eachCh8Instruction)
+        {
+            shouldRunCh8 = false;
+        }
+        else if (timerInstructions.getPassedTime() > Timing::eachCh8Instruction)
+        {
+            shouldRunCh8 = true;
+            timerInstructions.reset();
+        }
+        timerDecrementCh8Timers.recordEndPoint();
+        if (timerDecrementCh8Timers.getPassedTime() < Timing::timerShouldDecrement)
+        {
+            shouldDecrementCh8Timer = false;
+        }
+        else if (timerDecrementCh8Timers.getPassedTime() > Timing::timerShouldDecrement)
+        {
+            shouldDecrementCh8Timer = true;
+            timerDecrementCh8Timers.reset();
+        }
+
+    } 
+
     return 0;
 }

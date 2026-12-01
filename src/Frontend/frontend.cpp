@@ -1,4 +1,4 @@
-#include "Sound and display.h"
+#include "frontend.h"
 #include <array>
 #include <iostream>
 

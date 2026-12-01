@@ -4,6 +4,38 @@
 #include <vector>
 #include <filesystem>
 #include <iostream>
+#include <chrono>
+#include <cassert>
+
+namespace Timing
+{
+    using MiliSeconds = std::chrono::milliseconds;
+
+    inline constexpr MiliSeconds eachCh8Instruction{ 1000 / 700 };
+    inline constexpr MiliSeconds timerShouldDecrement{ 1000 / 60 };
+    inline constexpr MiliSeconds oneSecond{ 1000 };
+}
+
+class Timer 
+{
+    using MiliSeconds = std::chrono::milliseconds;
+    
+    std::chrono::steady_clock::time_point m_startPoint{};
+    std::chrono::steady_clock::time_point m_endPoint{};
+
+public:
+    Timer() = default;
+    void start() { m_startPoint = std::chrono::steady_clock::now(); }
+    void reset() { start(); m_endPoint = std::chrono::steady_clock::time_point{}; }
+    void recordEndPoint() { m_endPoint = std::chrono::steady_clock::now();}
+    // get passed time in milliseconds, between recorded end time and start time
+    MiliSeconds getPassedTime() 
+    { 
+        assert(m_endPoint >= m_startPoint && "recordEndPoint() must be called after start()");
+        return std::chrono::duration_cast<std::chrono::milliseconds>(m_endPoint - m_startPoint);
+    }
+
+};
 
 class SDLWindow
 {

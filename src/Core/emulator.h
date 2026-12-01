@@ -104,6 +104,15 @@ public:
     bool readRomPath(std::string& romPath) {return m_chip8.loadRom(romPath); }
     uint8_t getSoundTimer() const { return m_chip8.getSoundTimer(); }
 
+    void decrementTimers()
+    {
+        // if timers are above 0
+        if (m_chip8.getDelayTimer() > 0)
+            m_chip8.setDealyTimer(m_chip8.getDelayTimer() - 1); // decrement them by 1
+        if (m_chip8.getSoundTimer() > 0)
+            m_chip8.setSoundTimer(m_chip8.getSoundTimer() - 1);
+    }
+
 };
 
 #endif

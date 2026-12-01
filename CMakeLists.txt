@@ -9,8 +9,8 @@ add_executable(Neptune_8
         "src/Core/chip8.h"
         src/main.cpp
         src/Core/chip8.cpp
-        "src/Frontend/Sound and display.cpp"
-        "src/Frontend/Sound and display.h"
+        "src/Frontend/frontend.cpp"
+        "src/Frontend/frontend.h"
  "src/Random.h")
 
  # Copy the sound folder next to the compiled executable after every build
