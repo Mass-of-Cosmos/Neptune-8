@@ -39,6 +39,7 @@ std::size_t getInputState()
 
 int main(int argc, char* argv[])
 {
+
     // create the emulator
     Emulator emulator{};
 
@@ -65,6 +66,8 @@ int main(int argc, char* argv[])
 
     // create SDL3 Window
     SDLWindow window{};
+    // beep sound object
+    BeepSound beepSound{};
 
     // our timer class for managing the speed of execution, use via namespace Timing
     Timer timerInstructions{};
@@ -101,10 +104,20 @@ int main(int argc, char* argv[])
             //execute
             emulator.execute(getInputState());
 
+            // drawing 
             shouldDrawFlag = emulator.getShouldDraw();
             if (shouldDrawFlag)
             {
                 window.updateAndRenderTexture(emulator.getDisplay());
+            }
+
+            // sounds
+            if (emulator.getSoundTimer() > 0u)
+            {
+                if (beepSound.isNotPlaying())
+                {
+                    beepSound.play();
+                }
             }
         }
 

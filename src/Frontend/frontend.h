@@ -56,5 +56,54 @@ public:
     void renderPresent();
 };
 
+class BeepSound
+{
+    SDL_AudioSpec m_audioSpec{};
+    uint8_t* m_audioBuffer{};
+    uint32_t m_audioLength{};
+    SDL_AudioStream* m_audioStream{};
+    std::string m_path{ std::string{SDL_GetBasePath()} + std::string{ "/sound/beep-02.wav"}};
+
+public:
+    BeepSound()
+    {
+        SDL_Init(SDL_INIT_AUDIO); // setup sound sub-system
+
+        // loading the audio file:
+        if (!SDL_LoadWAV(m_path.c_str(), &m_audioSpec, &m_audioBuffer, &m_audioLength))
+        {
+            std::cout << "Couldnt load the WAV sound\n";
+        }
+        
+        m_audioStream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &m_audioSpec, nullptr, nullptr);
+        if (!m_audioStream)
+        {
+            std::cout << "failed to open audio stream\n" << SDL_GetError() << '\n';
+            
+        }
+
+    }
+
+    void play() {
+        SDL_ClearAudioStream(m_audioStream);
+        if (!SDL_PutAudioStreamData(m_audioStream, m_audioBuffer, m_audioLength))
+            std::cout << "failed to put audio in the stream data\n" << SDL_GetError() << '\n';
+        SDL_FlushAudioStream(m_audioStream);
+        SDL_ResumeAudioStreamDevice(m_audioStream); }
+
+    bool isNotPlaying() { 
+        return !SDL_GetAudioStreamQueued(m_audioStream);
+    }
+    void stop() { SDL_PauseAudioStreamDevice(m_audioStream); }
+
+    ~BeepSound()
+    {
+        SDL_DestroyAudioStream(m_audioStream);
+        SDL_free(m_audioBuffer);
+    }
+    BeepSound(const BeepSound& bs) = delete;
+    BeepSound& operator=(const BeepSound& bs) = delete;
+};
+
 
 #endif
