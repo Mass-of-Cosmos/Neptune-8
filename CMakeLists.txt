@@ -21,6 +21,14 @@ add_custom_command(TARGET Neptune_8 POST_BUILD
     COMMENT "Copying sound folder next to executable..."
 )
 
+# Copy the roms folder next to the compiled executable after every build
+add_custom_command(TARGET Neptune_8 POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_SOURCE_DIR}/roms"
+        "$<TARGET_FILE_DIR:Neptune_8>/roms"
+    COMMENT "Copying roms folder next to executable..."
+)
+
 include(FetchContent)
 
 set(SDL_SHARED OFF CACHE BOOL "" FORCE)

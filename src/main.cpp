@@ -6,6 +6,46 @@
 #include <thread>
 #include <chrono>
 #include <limits>
+#include <filesystem>
+
+// lists availaible roms in the roms folder, returns a string containing rom's full path
+std::string chooseRom()
+{
+    namespace fs = std::filesystem;
+    std::string rawBasePath{ SDL_GetBasePath() };
+
+    std::vector<std::string> romsList{};
+    for (const auto& e : fs::directory_iterator(rawBasePath + "roms"))
+    {
+        romsList.push_back(e.path().string());
+    }
+
+
+    std::size_t index{};
+    while (true)
+    {
+        std::cout << "Available files in neptune 8/roms\nyou can add your roms into this folder and the program detects them\n\nChoose the rom:\n\n";
+        
+        int i{ 0 };
+        for (const auto& e : romsList)
+        {
+                                      // only show the substring that contains the file name, not the full path
+            std::cout << i << ") " << e.substr(rawBasePath.size() + 5,e.size()) << '\n'; // 5 is the amount of letters in "roms\" 
+            ++i;
+        }
+
+        std::cin >> index;
+        // handling unextracted user input :
+        if (!std::cin)
+        {
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            continue;
+        }
+        break;
+    }
+    return romsList.at(index);
+}
 
 namespace DefaultValues
 {
@@ -45,20 +85,11 @@ int main(int argc, char* argv[])
 
     std::string romPath{};
 
-    // get rom path
     while (true)
     {
-        std::cout << "Enter the full path of a chip8 rom in your PC (e.g. 'D:\\Roms\\IBM Logo.ch8'):\n";
-        std::getline(std::cin >> std::ws, romPath);
-
-        // handling unextracted user input:
-        if (!std::cin)
-        {
-            std::cin.clear();
-            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            continue;
-        }
-
+        // get rom path
+        std::string romPath{ chooseRom() };
+        std::cout << "rom path: " << romPath;
         // break if the user provided a succesfull path
         if (emulator.readRomPath(romPath))
             break;
@@ -96,7 +127,7 @@ int main(int argc, char* argv[])
 
         }
 
-        // fetch, decode, execure and display
+        // fetch, decode, execute and display
         if (shouldRunCh8) {
             // fetch and decode
             emulator.readOpcode();
