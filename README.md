@@ -35,15 +35,17 @@ Progress:
 
 -the emulator supports sounds (Beep)
 
--all opcodes have been implemented. testing via open source tools is in progress...
-
+-all opcodes have been implemented. testing via open source tools is in progress
 
 ---------------------
 Todos: 
 
 1) testing all of the instructions, and the correctness of the emulator with existing open source tools (after the emulator is done)
 
-2) Adding a way for the user to get a list of available roms in /roms subfolder, and just select it from the list, the user should be aible to add as many files as he/she want to the /roms folder.
+---------------------
+issues:
+
+oops, i guess i broke something in the previous refactors, IBM Logo fails to launch now, snake runs fine though
 
 ---------------------
 
