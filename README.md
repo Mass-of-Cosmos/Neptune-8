@@ -33,16 +33,17 @@ Progress:
 
 -looks like the emulator can run lots of games now and they work visualy fine; testing is needed for each opcode though.
 
+-the emulator supports sounds (Beep)
 
 -all opcodes have been implemented. testing via open source tools is in progress...
+
+
 ---------------------
-Todos:
+Todos: 
 
-1) add audio support in the main emulator loop using SDL3  
+1) testing all of the instructions, and the correctness of the emulator with existing open source tools (after the emulator is done)
 
-2) testing all of the instructions, and the correctness of the emulator with existing open source tools (after the emulator is done)
-
-3) Adding a way for the user to get a list of available roms in /roms subfolder, and just select it from the list, the user should be aible to add as many files as he/she want to the /roms folder.
+2) Adding a way for the user to get a list of available roms in /roms subfolder, and just select it from the list, the user should be aible to add as many files as he/she want to the /roms folder.
 
 ---------------------
 
