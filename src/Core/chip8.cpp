@@ -4,7 +4,7 @@
 #include <iostream>
 #include <fstream>
 
-bool Chip8::loadRom(const std::string& path)
+bool Chip8::loadRom(std::string_view path)
 {
     std::error_code ec{};
     const auto theRomSize {std::filesystem::file_size(path, ec)};
@@ -19,7 +19,7 @@ bool Chip8::loadRom(const std::string& path)
         return false;
     }
 
-    std::ifstream theRom{path, std::ios::binary};
+    std::ifstream theRom{ std::string{path}, std::ios::binary };
 
     if (!theRom)
     {
@@ -42,9 +42,9 @@ uint16_t Chip8::fetch()
 {
     uint16_t highByte {m_memory[m_programCounter]};
     uint16_t lowByte {m_memory[m_programCounter + 1]};
-
+    
     // merge them together
-    uint16_t opcode {  static_cast<uint16_t>(highByte << 8 | lowByte) };
+    uint16_t opcode {  static_cast<uint16_t>((highByte << 8) | lowByte) };
 
     // move pc next
     movePCNext();

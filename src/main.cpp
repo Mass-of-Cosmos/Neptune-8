@@ -83,12 +83,11 @@ int main(int argc, char* argv[])
     // create the emulator
     Emulator emulator{};
 
-    std::string romPath{};
-
+    std::string romPath{ };
     while (true)
     {
-        // get rom path
-        std::string romPath{ chooseRom() };
+         // get rom path
+        romPath = chooseRom();
         std::cout << "rom path: " << romPath;
         // break if the user provided a succesfull path
         if (emulator.readRomPath(romPath))
@@ -106,13 +105,18 @@ int main(int argc, char* argv[])
     Timer timerDecrementCh8Timers{};
     bool shouldDecrementCh8Timer{false};
 
+    Timer instructionsPerSec{}; // for testing purposes, to calculate the speed of execution
+    uint64_t instructionCounter{ 0 };
+
     bool shouldDrawFlag{};
     SDL_Event sdlEvent;
     bool mainLoopFlag{ true };
 
+
     // main emulation loop
     timerInstructions.start();
     timerDecrementCh8Timers.start();
+    instructionsPerSec.start();
     while (mainLoopFlag)
     {
         
@@ -131,10 +135,10 @@ int main(int argc, char* argv[])
         if (shouldRunCh8) {
             // fetch and decode
             emulator.readOpcode();
-
+         
             //execute
             emulator.execute(getInputState());
-
+            ++instructionCounter; // to calculate the speed of emulator
             // drawing 
             shouldDrawFlag = emulator.getShouldDraw();
             if (shouldDrawFlag)
@@ -181,6 +185,15 @@ int main(int argc, char* argv[])
         {
             shouldDecrementCh8Timer = true;
             timerDecrementCh8Timers.reset();
+        }
+
+        instructionsPerSec.recordEndPoint();
+        if (instructionsPerSec.getPassedTime() >= Timing::oneSecond)
+        {
+            static int secondCounter{ 1 };
+            std::cout << "at " << secondCounter << " seconds, executed: " << instructionCounter << " instructions\n";
+            ++secondCounter;
+            instructionsPerSec.reset();
         }
 
     } 

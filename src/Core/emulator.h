@@ -101,7 +101,7 @@ public:
     // get the m_shouldDraw flag
     bool getShouldDraw() const { return m_shouldDraw; }
     std::vector<uint8_t> getDisplay() const { return m_chip8.getDisplay(); }
-    bool readRomPath(std::string& romPath) {return m_chip8.loadRom(romPath); }
+    bool readRomPath(std::string_view romPath) {return m_chip8.loadRom(romPath); }
     uint8_t getSoundTimer() const { return m_chip8.getSoundTimer(); }
 
     void decrementTimers()

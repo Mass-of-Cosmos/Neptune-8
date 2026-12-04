@@ -55,7 +55,7 @@ public:
     void movePCNext() {m_programCounter += 2;}
     uint16_t getPC() const {return m_programCounter;}
     void setPC(uint16_t vlaue) {m_programCounter = vlaue;}
-    bool loadRom(const std::string& path);
+    bool loadRom(std::string_view path);
 
     // get the pixel at any specific coordinate
     std::size_t getPixelAtCoord(std::size_t x, std::size_t y) {return m_display[ (y * 64) + x ];}

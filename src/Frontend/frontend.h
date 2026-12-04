@@ -9,16 +9,16 @@
 
 namespace Timing
 {
-    using MiliSeconds = std::chrono::milliseconds;
+    using MicroSeconds = std::chrono::microseconds;
 
-    inline constexpr MiliSeconds eachCh8Instruction{ 1000 / 700 };
-    inline constexpr MiliSeconds timerShouldDecrement{ 1000 / 60 };
-    inline constexpr MiliSeconds oneSecond{ 1000 };
+    inline constexpr MicroSeconds eachCh8Instruction{ 1000000 / 700 };
+    inline constexpr MicroSeconds timerShouldDecrement{ 1000000 / 60 };
+    inline constexpr MicroSeconds oneSecond{ 1000000 };
 }
 
 class Timer 
 {
-    using MiliSeconds = std::chrono::milliseconds;
+    using MicroSeconds = std::chrono::microseconds;
     
     std::chrono::steady_clock::time_point m_startPoint{};
     std::chrono::steady_clock::time_point m_endPoint{};
@@ -29,10 +29,10 @@ public:
     void reset() { start(); m_endPoint = std::chrono::steady_clock::time_point{}; }
     void recordEndPoint() { m_endPoint = std::chrono::steady_clock::now();}
     // get passed time in milliseconds, between recorded end time and start time
-    MiliSeconds getPassedTime() 
+    MicroSeconds getPassedTime()
     { 
         assert(m_endPoint >= m_startPoint && "recordEndPoint() must be called after start()");
-        return std::chrono::duration_cast<std::chrono::milliseconds>(m_endPoint - m_startPoint);
+        return std::chrono::duration_cast<std::chrono::microseconds>(m_endPoint - m_startPoint);
     }
 
 };

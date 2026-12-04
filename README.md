@@ -37,6 +37,10 @@ Progress:
 
 -all opcodes have been implemented. testing via open source tools is in progress
 
+- increased the accuracy of Timer class; tested the speed of the emulator, it works almost perfect, close to ~700 instructions per second
+
+- the IBM Logo rom issue solved; turned out the rom file was corrupted itself; emulator reads and runs this rom as expected.
+
 ---------------------
 Todos: 
 
@@ -44,8 +48,6 @@ Todos:
 
 ---------------------
 issues:
-
-oops, i guess i broke something in the previous refactors, IBM Logo fails to launch now, snake runs fine though
 
 ---------------------
 
